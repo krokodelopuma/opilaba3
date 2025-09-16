@@ -1,0 +1,56 @@
+.order-table {
+    border-collapse: separate; /* важно для скругления */
+    border-spacing: 0;
+    margin: 20px auto;
+    width: 100%;
+    text-align: center;
+    border: 1px solid #707c8c; /* рамка вокруг всей таблицы */
+    border-radius: 10px; /* скруглённые края таблицы */
+    overflow: hidden; /* чтобы скругление работало */
+}
+
+/* Заголовок таблицы */
+.order-table-header {
+    background: #1e293b;
+    border-bottom: 1px solid #707c8c;
+    padding: 16px;
+    font-weight: bold;
+}
+
+/* Чередование строк */
+.order-table-odd-row {
+    background: #1e293b;
+    border-top: 1px solid #707c8c;
+    text-align: center;
+}
+
+.order-table-even-row {
+    background: #2c3646; /* слегка отличающийся цвет для чередования */
+    border-top: 1px solid #707c8c;
+    text-align: center;
+}
+
+/* Ячейки */
+th, td {
+    padding: 10px;
+    color: #ccc;
+}
+
+/* Скругляем углы таблицы */
+.order-table-header th:first-child {
+    border-top-left-radius: 10px;
+}
+
+.order-table-header th:last-child {
+    border-top-right-radius: 10px;
+}
+
+.order-table-odd-row:last-child td:first-child,
+.order-table-even-row:last-child td:first-child {
+    border-bottom-left-radius: 10px;
+}
+
+.order-table-odd-row:last-child td:last-child,
+.order-table-even-row:last-child td:last-child {
+    border-bottom-right-radius: 10px;
+}

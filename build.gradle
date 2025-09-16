@@ -1,0 +1,1001 @@
+import java.security.MessageDigest
+
+
+buildscript {
+    repositories {
+        mavenCentral()
+        flatDir {
+            dirs 'libs'
+        }
+    }
+    dependencies {
+        classpath 'commons-codec:commons-codec:1.15'
+    }
+}
+plugins {
+    id 'java'
+    id 'war'
+    id('java-library')
+    id 'org.gretty' version '4.1.1'
+    id 'com.github.johnrengelman.shadow' version '7.1.2'
+    id 'org.ajoberstar.grgit' version '4.1.1'
+    id "com.github.node-gradle.node" version "3.5.1"
+}
+configurations {
+    sshAntTask
+}
+
+node {
+    version = '18.16.0'
+    npmVersion = '9.5.1'
+    download = true
+    workDir = file("${project.projectDir}/front/.gradle/nodejs")
+    npmWorkDir = file("${project.projectDir}/front/.gradle/npm")
+}
+
+group 'org.example'
+version '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+    flatDir {
+        dirs 'libs'
+    }
+}
+
+ext {
+    junitVersion = '5.9.2'
+}
+sourceCompatibility = JavaVersion.VERSION_11
+targetCompatibility = JavaVersion.VERSION_11
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+dependencies {
+    sshAntTask 'org.apache.ant:ant-jsch:1.10.12'
+    implementation 'com.jcraft:jsch:0.1.55'
+    compileOnly 'jakarta.platform:jakarta.jakartaee-api:10.0.0'
+    compileOnly 'jakarta.faces:jakarta.faces-api:4.0.0'
+    compileOnly 'jakarta.servlet:jakarta.servlet-api:5.0.0'
+    compileOnly 'jakarta.xml.bind:jakarta.xml.bind-api:3.0.0'
+    testImplementation 'jakarta.ws.rs:jakarta.ws.rs-api:3.1.0'
+    implementation 'jakarta.persistence:jakarta.persistence-api:3.1.0'
+    implementation 'io.micrometer:micrometer-core:1.11.5'
+    implementation 'io.micrometer:micrometer-registry-prometheus:1.11.5'
+    implementation 'org.springframework.security:spring-security-core:5.7.5'
+
+    implementation 'io.prometheus.jmx:jmx_prometheus_httpserver:0.20.0'
+    implementation name: 'jmx_prometheus_javaagent-0.20.0'
+    implementation 'io.prometheus.jmx:jmx_prometheus_httpserver:0.20.0'
+    implementation 'io.prometheus:simpleclient:0.16.0'
+    implementation 'io.prometheus:simpleclient_servlet:0.16.0'
+    implementation 'io.prometheus:simpleclient_hotspot:0.16.0'
+
+//    implementation 'io.prometheus:jmx_prometheus_javaagent:0.20.0'
+    providedCompile 'javax.servlet:javax.servlet-api:4.0.1'
+
+    implementation 'org.primefaces:primefaces:14.0.0:jakarta'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.9.3'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.9.3'
+    testImplementation 'org.mockito:mockito-core:5.3.1'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.3.1'
+    compileOnly 'org.projectlombok:lombok:1.18.28'
+    annotationProcessor 'org.projectlombok:lombok:1.18.28'
+
+    implementation 'com.google.code.gson:gson:2.10.1'
+    implementation 'com.fasterxml.jackson.core:jackson-annotations:2.17.2'
+
+    implementation 'org.postgresql:postgresql:42.7.4'
+
+    implementation 'org.glassfish.jaxb:jaxb-runtime:2.3.1'
+
+    testImplementation 'org.glassfish.jersey.test-framework.providers:jersey-test-framework-provider-inmemory:3.1.3'
+
+
+    testImplementation "org.junit.jupiter:junit-jupiter-api:$junitVersion"
+    testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:$junitVersion"
+    testImplementation 'org.glassfish.jersey.inject:jersey-hk2:3.1.3'
+
+    // Единая версия Selenium 4
+    testImplementation 'org.seleniumhq.selenium:selenium-java:4.15.0'
+    testImplementation 'io.github.bonigarcia:webdrivermanager:5.6.0'
+
+    implementation 'org.glassfish.jersey.core:jersey-server:3.1.3'
+    implementation 'org.glassfish.jersey.containers:jersey-container-servlet:3.1.3'
+    implementation 'org.glassfish.jersey.inject:jersey-hk2:3.1.3'
+    implementation 'org.glassfish.jersey.media:jersey-media-moxy:3.1.3'
+
+
+    providedCompile 'javax.servlet:javax.servlet-api:4.0.1'
+
+}
+
+def loadProperties(filePath) {
+    def configFile = file(filePath)
+    if (!configFile.exists()) {
+        throw new GradleException("Файл env.properties не найден.")
+    }
+
+    def props = new Properties()
+    configFile.withInputStream { props.load(it) }
+    return props
+}
+
+def envProperties = loadProperties("env.properties")
+def gradleProperties = loadProperties("gradle.properties")
+
+
+war {
+    archiveFileName = 'web4_EE.war'
+    from 'src/main/webapp'
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+    sourceCompatibility = '17'
+    targetCompatibility = '17'
+
+}
+
+// 1. compile
+// Определяем задачу "compile", которая зависит от стандартной Gradle-задачи "compileJava".
+// То есть сначала будет вызвана "compileJava", а потом выполнится тело doLast.
+task compile(dependsOn: 'compileJava') {
+    description='Компиляция исходников' // Описание задачи (будет видно в списке gradle tasks)
+    doLast {
+        // Этот блок выполняется после зависимостей и основной работы задачи
+        println "Компиляция завершена!" // Сообщение в консоль
+    }
+}
+
+// 2. build
+// Определяем задачу "myBuild", которая зависит сразу от нескольких стандартных задач.
+// Она объединяет в себе компиляцию, обработку ресурсов, тесты и упаковку в WAR.
+task myBuild {
+    description='Сборка проекта'
+    dependsOn compile           // сначала вызовет задачу compile (а она в свою очередь compileJava)
+    dependsOn processResources  // обработка ресурсов (например, application.properties)
+    dependsOn compileTestJava   // компиляция тестов
+    dependsOn test              // запуск тестов
+    dependsOn war               // упаковка проекта в WAR-архив
+    doLast {
+        println "Сборка завершена" // сообщение о завершении сборки
+    }
+}
+
+// 3. clean
+// Определяем задачу "myClean", которая вызывает стандартную задачу "clean".
+// "clean" удаляет папку build и все результаты прошлых сборок.
+task myClean {
+    description='Очистка предыдущих этапов сборки'
+    dependsOn 'clean' // сначала выполняется стандартный clean
+    doLast {
+        println "Файлы удалены" // сообщение после очистки
+    }
+}
+
+
+// 4. unitTest
+// Создаём задачу unitTest типа Test (стандартный Gradle task для тестов).
+// Она зависит от myBuild, то есть сначала проект будет собран, а потом запущены unit-тесты.
+task unitTest(type: Test, dependsOn: myBuild) {
+    description='Запуск unit тестов' // описание задачи
+    useJUnitPlatform()               // указываем использовать JUnit Platform (JUnit 5)
+    testLogging {
+        // указываем какие события логировать при выполнении тестов
+        events "passed", "skipped", "failed"
+    }
+}
+
+// seleniumTest
+// Создаём задачу seleniumTest типа Test для интеграционных тестов (например, Selenium).
+task seleniumTest(type: Test) {
+    description='Запуск тестов в тестовой среде' // описание задачи
+    useJUnitPlatform()                           // тоже используется JUnit 5
+    testLogging {
+        events "passed", "skipped", "failed"     // логировать успешные, пропущенные и упавшие тесты
+    }
+
+    // Указываем зависимости и завершители:
+    dependsOn 'runFullStack'   // перед запуском этих тестов стартует полный стек приложения
+    finalizedBy 'stopFullStack' // после завершения тестов автоматически будет вызван stopFullStack (чтобы всё остановить)
+}
+
+
+// 5. scpDeploy
+// Задача для отправки собранного WAR-файла на удалённый сервер через SCP.
+task scpDeploy(dependsOn: build) {
+    // dependsOn: сначала выполнится сборка проекта (build), чтобы получить свежий WAR
+    description = 'Отправка WAR на удаленный сервер'
+
+    doLast {
+        // Извлекаем параметры для деплоя (логин, хост, порт, путь) из:
+        //   1) свойств, переданных в Gradle через -P
+        //   2) файла env.properties (если не переданы явно)
+        def user = project.hasProperty('deploy.user') ? project.getProperty('deploy.user') : envProperties.getProperty('deploy.user')
+        def host = project.hasProperty('deploy.host') ? project.getProperty('deploy.host') : envProperties.getProperty('deploy.host')
+        def port = project.hasProperty('deploy.port') ? project.getProperty('deploy.port') : envProperties.getProperty('deploy.port', '2222')
+        def remotePath = project.hasProperty('deploy.path') ? project.getProperty('deploy.path') : envProperties.getProperty('deploy.path')
+
+        // Получаем пароль:
+        //   - из параметров (если задан)
+        //   - из env.properties
+        //   - если нигде нет → спрашиваем у пользователя через консоль
+        def password
+        if (project.hasProperty('deploy.password')) {
+            password = project.getProperty('deploy.password')
+        } else if (envProperties.containsKey('deploy.password')) {
+            password = envProperties.getProperty('deploy.password')
+        } else {
+            // спрашиваем интерактивно
+            password = System.console()?.readPassword("\nВведите пароль для $user@$host: ") ?: ''
+            if (password == '') {
+                println "Введите пароль для $user@$host: "
+                password = new String(System.in.readBytes()).trim()
+            }
+        }
+
+        // Проверяем, что заданы обязательные параметры (логин, хост, путь).
+        if (!user || !host || !remotePath) {
+            throw new GradleException("Не заданы параметры для развертывания. Проверьте deploy.user, deploy.host, deploy.path в env.properties или через -P")
+        }
+
+        // Определяем путь к WAR-файлу, который Gradle собрал
+        def war = file("$buildDir/libs/${project.name}.war")
+
+        // Настраиваем ant-задачу для SCP (через ssh библиотеку в classpath)
+        ant.taskdef(
+                name: 'scp',
+                classname: 'org.apache.tools.ant.taskdefs.optional.ssh.Scp',
+                classpath: configurations.sshAntTask.asPath
+        )
+
+        // Запускаем копирование WAR-файла на удалённый сервер
+        ant.scp(
+                file: war,                        // что копируем
+                todir: "$user:$password@$host:$remotePath", // куда копируем (с логином/паролем)
+                port: port,                       // порт SSH (по умолчанию 2222)
+                trust: true                       // доверять удалённому хосту (игнорировать known_hosts)
+        )
+    }
+}
+
+
+// 6. native2ascii
+// Задача для конвертации *.properties файлов в формат Unicode escape-последовательностей (\uXXXX).
+// Обычно используется для локализации (i18n), чтобы правильно кодировать национальные символы.
+task native2ascii {
+    description = "Преобразование native2ascii" // описание задачи
+    group = "i18n" // группировка задачи в Gradle tasks (чтобы было видно в категории i18n)
+
+    // Входная директория — где лежат исходные ресурсы (обычно src/main/resources/)
+    def inputDir = file("src/main/resources/")
+
+    // Выходная директория для сохранения сконвертированных файлов
+    def outputDir = layout.buildDirectory.dir("native2ascii").get().asFile
+
+    // Указываем Gradle входные и выходные данные (для инкрементальной сборки)
+    inputs.dir inputDir
+    outputs.dir outputDir
+
+    doLast {
+        // Функция, которая конвертирует строку:
+        // Все символы за пределами ASCII (0x20–0x7E) заменяются на \uXXXX
+        def convertToUnicode = { String text ->
+            def sb = new StringBuilder()
+            text.each { ch ->
+                int code = (int) ch
+                if (code < 0x20 || code > 0x7E) {
+                    def hex = Integer.toHexString(code).padLeft(4, '0')
+                    sb.append("\\u${hex}")
+                } else {
+                    sb.append(ch)
+                }
+            }
+            return sb.toString()
+        }
+
+        // Создаём выходную папку, если её ещё нет
+        if (!outputDir.exists()) {
+            outputDir.mkdirs()
+        }
+
+        // Находим все *.properties файлы во входной директории
+        fileTree(inputDir).matching {
+            include "**/*.properties"
+        }.each { file ->
+            // Вычисляем относительный путь файла
+            def relativePath = inputDir.toPath().relativize(file.toPath()).toString()
+
+            // Определяем путь выходного файла (в build/native2ascii/)
+            def outputFile = new File(outputDir, relativePath)
+            outputFile.parentFile.mkdirs()
+
+            println "Конвертация: ${file} → ${outputFile}"
+
+            // Читаем файл построчно в UTF-8
+            def lines = file.readLines("UTF-8")
+
+            // Пишем результат в US-ASCII, заменяя не-ASCII символы на \uXXXX
+            outputFile.withWriter("US-ASCII") { writer ->
+                lines.each { line ->
+                    writer.writeLine(convertToUnicode(line))
+                }
+            }
+        }
+
+        println "Конвертация завершена. Файлы в: ${outputDir}"
+    }
+}
+
+
+// 7. doc
+// Задача для генерации javadoc + создания хешей файлов + упаковки в архив.
+task doc {
+    description = 'Генерация javadoc и добавление хешей файлов'
+    dependsOn javadoc // сначала вызывается стандартная задача javadoc
+
+    doLast {
+        // --- 1. Создаём файл для хранения хешей ---
+        def hashFile = file("$buildDir/hashes/files_hashes.txt")
+        hashFile.parentFile.mkdirs()
+
+        // --- 2. Собираем список файлов для хеширования ---
+        // Берём все .java и .properties из src/
+        fileTree('src').matching {
+            include '**/*.java', '**/*.properties'
+        }.each { file ->
+            // Создаём вычислители хешей MD5 и SHA-1
+            def md5 = MessageDigest.getInstance("MD5")
+            def sha1 = MessageDigest.getInstance("SHA-1")
+
+            // Читаем файл по частям и обновляем хеш
+            file.withInputStream { is ->
+                byte[] buf = new byte[8192]
+                for (int r; (r = is.read(buf)) != -1;) {
+                    md5.update(buf, 0, r)
+                    sha1.update(buf, 0, r)
+                }
+            }
+
+            // --- 3. Записываем результат в файл ---
+            hashFile.append("${file.path - projectDir.path}\n")
+            hashFile.append("  MD5: ${md5.digest().encodeHex()}\n")
+            hashFile.append("  SHA-1: ${sha1.digest().encodeHex()}\n\n")
+        }
+
+        // --- 4. Добавляем инфу о хешах в MANIFEST.MF jar-а ---
+        jar.manifest.attributes(
+                'Build-Hashes-File': 'META-INF/hashes/files_hashes.txt', // путь к файлу с хешами
+                'Build-Timestamp'  : new Date().format("yyyy-MM-dd HH:mm:ss") // время сборки
+        )
+
+        // --- 5. Кладём файл с хешами внутрь jar-а ---
+        jar.from(hashFile) {
+            into 'META-INF/hashes'
+        }
+
+        // --- 6. Создаём ZIP-архив с документацией и хешами ---
+        ant.zip(destfile: "$buildDir/libs/${project.name}-docs-${version}.zip") {
+            fileset(dir: javadoc.destinationDir)           // документация
+            zipfileset(file: hashFile, prefix: 'hashes')   // файл с хешами
+        }
+
+        // Сообщение об успехе
+        println "Документация и хеши собраны: $buildDir/libs/${project.name}-docs-${version}.zip"
+    }
+}
+
+
+// 8. music
+// Задача для запуска музыки после успешной сборки.
+task music {
+    description = 'Запускает музыку после успешной сборки'
+    dependsOn build // сначала выполняется сборка проекта (build)
+
+    onlyIf {
+        // onlyIf: задача запустится ТОЛЬКО если существует файл, путь к которому указан в gradle.properties (свойство "music")
+        file(gradleProperties.getProperty('music')).exists()
+    }
+
+    doLast {
+        // Берём сам файл музыки (MP3 или другой)
+        def musicFile = file(gradleProperties.getProperty('music'))
+
+        // Определяем операционную систему
+        def os = System.getProperty('os.name').toLowerCase()
+
+        try {
+            // --- Windows ---
+            if (os.contains('win')) {
+                def cmd = "cmd /c start \"\" \"${musicFile.absolutePath}\""
+                println "Запускаем музыку: $cmd"
+                cmd.execute()
+
+                // --- macOS ---
+            } else if (os.contains('mac')) {
+                def cmd = ["afplay", musicFile.absolutePath]
+                println "Запускаем музыку: ${cmd.join(' ')}"
+                cmd.execute()
+
+                // --- Linux (xdg-open откроет файл через системный плеер по умолчанию) ---
+            } else {
+                def cmd = ["xdg-open", musicFile.absolutePath]
+                println "Запускаем музыку: ${cmd.join(' ')}"
+                cmd.execute()
+            }
+
+            // Если произошла ошибка при запуске файла — выводим сообщение
+        } catch (Exception e) {
+            println "Ошибка воспроизведения музыки: ${e.message}"
+            println "Убедитесь, что у вас установлен проигрыватель по умолчанию для MP3-файлов"
+        }
+    }
+}
+
+
+//9. validateXml - проверяет валидный или невалидный xml файл
+task validateXml {
+    description = 'Проверка валидности XML файлов в проекте'
+
+    doLast {
+        // Создаем фабрику для XML-парсера
+        def factory = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+        // Отключаем валидацию по DTD/XSD (нам нужна только проверка синтаксиса)
+        factory.setValidating(false)
+        // Включаем поддержку пространств имен
+        factory.setNamespaceAware(true)
+        // Создаем сам парсер
+        def builder = factory.newDocumentBuilder()
+
+        // Находим все XML-файлы в проекте (рекурсивно)
+        def xmlFiles = fileTree(projectDir).include('**/*.xml')
+        // Список невалидных файлов
+        def invalid = []
+
+        // Проверяем каждый найденный файл
+        xmlFiles.each { file ->
+            try {
+                // Пытаемся распарсить файл
+                builder.parse(file)
+                println "${file.path} - OK"
+            } catch (Exception e) {
+                // Если ошибка парсинга — выводим сообщение и сохраняем файл в список невалидных
+                println "${file.path} - ошибка: ${e.message}"
+                invalid << file
+            }
+        }
+
+        // Если есть ошибки — останавливаем задачу с исключением
+        if (!invalid.isEmpty()) {
+            throw new GradleException("Невалидные XML: ${invalid.size()}")
+        }
+    }
+}
+
+
+
+javadoc {
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+    options.docEncoding = 'UTF-8'
+}
+
+//10 team -> осуществляет получение из git-репозитория 2 предыдущих ревизий, их сборку
+task team {
+    description = 'Осуществляет получение из git-репозитория 2 предыдущих ревизий, их сборку'
+
+    doLast {
+        // Создаем временную директорию для работы с ревизиями
+        def tempDir = file("$buildDir/team-tmp")
+        // Удаляем директорию, если она уже существует
+        delete tempDir
+        // Создаем пустую директорию заново
+        tempDir.mkdirs()
+
+        // Получаем последние 3 коммита в репозитории
+        def gitLog = new ByteArrayOutputStream()
+        exec {
+            // Вызов команды git log, выводим только хэши коммитов
+            commandLine 'git', 'log', '--pretty=format:%H', '-n', '3'
+            // Сохраняем результат команды в gitLog
+            standardOutput = gitLog
+        }
+        // Преобразуем вывод команды в список коммитов (каждый коммит на отдельной строке)
+        def commits = gitLog.toString().trim().readLines()
+
+        // Проверка: если коммитов меньше 3, выбрасываем исключение
+        if (commits.size() < 3) {
+            throw new GradleException("Недостаточно коммитов в истории")
+        }
+
+        // Берем два предыдущих коммита (не самый последний, а 2-й и 3-й)
+        commits[1..2].eachWithIndex { commit, index ->
+            // Создаем директорию для конкретной версии
+            def versionDir = file("$tempDir/version_${index + 1}")
+            versionDir.mkdirs()
+
+            // Выводим информацию о сборке конкретной ревизии (короткий хэш)
+            println "Сборка ревизии: ${commit.take(7)}..."
+
+            // Создаем директорию для клонирования конкретного коммита
+            def checkoutDir = file("$tempDir/checkout_${commit}")
+            // Удаляем, если уже существует
+            delete checkoutDir
+            checkoutDir.mkdirs()
+
+            // Клонируем репозиторий в отдельную директорию
+            exec {
+                workingDir tempDir
+                commandLine 'git', 'clone', project.rootDir.absolutePath, checkoutDir.absolutePath
+            }
+
+            // Переключаемся на нужный коммит
+            exec {
+                workingDir checkoutDir
+                commandLine 'git', 'checkout', commit
+            }
+
+            // Определяем команду gradlew в зависимости от ОС (Windows или Unix)
+            def gradlewCmd = org.gradle.internal.os.OperatingSystem.current().isWindows() ?
+                    'gradlew.bat' : './gradlew'
+
+            // Запускаем сборку проекта с Gradle (без тестов)
+            exec {
+                workingDir checkoutDir
+                commandLine gradlewCmd, 'clean', 'build', '-x', 'test'
+            }
+
+            // Копируем сгенерированные WAR-файлы в директорию конкретной версии
+            copy {
+                from "$checkoutDir/build/libs"
+                into versionDir
+                include '*.war'
+            }
+        }
+
+        // Архивируем все полученные WAR-файлы в один zip
+        ant.zip(destfile: "$buildDir/libs/previous_versions.zip") {
+            fileset(dir: tempDir) {
+                include(name: '**/*.war')
+            }
+        }
+
+        // Выводим сообщение о завершении задачи
+        println "Архив создан: $buildDir/libs/previous_versions.zip"
+    }
+}
+
+
+// 11. diff
+// Описание: коммитит изменения, если затронуты файлы, перечисленные в diffParams.txt
+task diff {
+    description = 'Коммитит изменения, если затронуты файлы из diffParams.txt'
+
+    doLast {
+        // Определяем файл с перечнем файлов для проверки изменений
+        def paramsFile = file('diffParams.txt')
+        // Если файла нет, выбрасываем исключение
+        if (!paramsFile.exists()) {
+            throw new GradleException("Нет файла diffParams.txt")
+        }
+
+        // Читаем строки из файла, фильтруем пустые строки и комментарии (#)
+        def targetFiles = paramsFile.readLines()
+                .findAll { it = it.trim(); it && !it.startsWith('#') }
+
+        // Если список файлов пустой, выводим сообщение и прекращаем выполнение
+        if (targetFiles.empty) {
+            println "Нет указанных файлов для проверки"
+            return
+        }
+
+        // Выводим список файлов, изменения в которых нужно проверять
+        println "Файлы, изменения в которых требуются для коммита:\n${targetFiles.join('\n')}"
+
+        // Получаем список измененных файлов в рабочей директории
+        def changed = new ByteArrayOutputStream()
+        exec {
+            // Команда git diff --name-only HEAD выводит имена измененных файлов относительно последнего коммита
+            commandLine 'git', 'diff', '--name-only', 'HEAD'
+            standardOutput = changed
+        }
+
+        // Преобразуем вывод команды в список файлов, убираем пустые строки
+        def modifiedFiles = changed.toString().readLines()
+                .collect { it.trim() }
+                .findAll { it }
+                .toSet() // Используем Set для удобной проверки наличия файлов
+
+        // Если изменений нет, выводим сообщение и прекращаем выполнение
+        if (modifiedFiles.empty) {
+            println "Нет изменений для коммита"
+            return
+        }
+
+        // Выводим список изменённых файлов
+        println "Изменённые файлы:\n${modifiedFiles.join('\n')}"
+
+        // Проверяем, есть ли изменения среди целевых файлов
+        def targetFilesTouched = modifiedFiles.any { file ->
+            targetFiles.contains(file)
+        }
+
+        // Если среди изменённых файлов нет целевых — коммит отменяется
+        if (!targetFilesTouched) {
+            println "Нет изменений в указанных файлах. Коммит отменён."
+            return
+        }
+
+        // Если изменения есть, добавляем все файлы и делаем коммит
+        println "Добавляю и коммичу..."
+        exec { commandLine 'git', 'add', '.' }
+
+        // Сообщение коммита
+        def message = 'Авто-коммит из Gradle: изменения в отслеживаемых файлах'
+        exec { commandLine 'git', 'commit', '-m', message }
+
+        // Выводим сообщение о завершении коммита
+        println "Коммит выполнен: ${message}"
+    }
+}
+
+
+//12. env
+// Описание: сборка и запуск проекта в альтернативной среде (например, на другом WildFly)
+task env(dependsOn: build) { //43500
+    description = 'Сборка и запуск в альтернативной среде'
+
+    doLast {
+        // Определяем файл конфигурации среды
+        def configFile = file('env.properties')
+        // Проверяем, существует ли файл
+        if (!configFile.exists()) {
+            throw new GradleException("Файл env.properties не найден.")
+        }
+
+        // Чтение данных из файла env.properties
+        // Предполагается, что ранее был загружен объект envProperties
+        def javaHome = envProperties.getProperty('java.home')          // путь к JAVA_HOME
+        def jvmArgs = envProperties.getProperty('jvm.args')            // аргументы JVM
+        // Имя WAR-файла, по умолчанию берется имя проекта
+        def warName = envProperties.getProperty('war.name', "${project.name}.war")
+        // Домашняя директория WildFly
+        def wildflyHome = envProperties.getProperty('wildfly.home')
+
+        // Полный путь до WAR-файла
+        def warPath = "${buildDir}/libs/${warName}"
+
+        // Проверка существования WAR-файла
+        if (!file(warPath).exists()) {
+            throw new GradleException("WAR-файл ${warPath} не найден.")
+        }
+
+        // Определяем ОС (Windows или Unix-подобная)
+        def isWindows = System.getProperty('os.name').toLowerCase().contains('win')
+        // Выбираем скрипт запуска WildFly в зависимости от ОС
+        def wildflyBin = isWindows ? "standalone.bat" : "standalone.sh"
+        def wildflyScript = file("${wildflyHome}/bin/${wildflyBin}")
+
+        // Проверка существования скрипта WildFly
+        if (!wildflyScript.exists()) {
+            throw new GradleException("WildFly скрипт не найден: ${wildflyScript}")
+        }
+
+        // Выводим информацию о конфигурации
+        println "Используется JAVA_HOME: ${javaHome}"
+        println "JVM аргументы: ${jvmArgs}"
+        println "WAR: ${warPath}"
+        println "WildFly: ${wildflyHome}"
+        println "Скрипт запуска: ${wildflyScript}"
+
+        // Копируем WAR-файл в директорию WildFly для деплоя
+        copy {
+            from warPath
+            into "${wildflyHome}/standalone/deployments"
+        }
+
+        // Запускаем WildFly
+        exec {
+            workingDir "${wildflyHome}/bin"                     // рабочая директория скрипта
+            environment "JAVA_HOME", javaHome                  // задаем JAVA_HOME для процесса
+            commandLine wildflyScript.absolutePath, "-c", "standalone.xml" // команда запуска WildFly
+        }
+    }
+}
+
+
+// 13. alt
+task alt(dependsOn: build) {
+    description = 'Изменение названий в проекте классов'
+    doLast {
+        def originalWar = file("${buildDir}/libs/${project.name}.war")
+        def altWar = file("${buildDir}/libs/${project.name}-alt.war")
+        def tempDir = file("${buildDir}/alt-tmp")
+
+        delete tempDir
+        copy {
+            from zipTree(originalWar)
+            into tempDir
+        }
+
+        def replacements = [
+                'PointService'  : 'AltPointService',
+                'AIPointService': 'AltAIPointService',
+                'UserServiceEJB': 'AltUserServiceEJB',
+                'CORSFilter'    : 'AltCORSFilter'
+        ]
+
+        fileTree(tempDir).include('**/web4_ee/**/*.class').each { classFile ->
+            try {
+                def newClassName = classFile.name
+                replacements.each { oldName, newName ->
+                    newClassName = newClassName.replace(oldName, newName)
+                }
+
+                if (newClassName != classFile.name) {
+                    def newFile = new File(classFile.parent, newClassName)
+                    classFile.renameTo(newFile)
+                }
+            } catch (Exception e) {
+                println "Ошибка обработки ${classFile.name}: ${e.message}"
+            }
+        }
+        fileTree(tempDir).include('**/*.xml').each { xmlFile ->
+            try {
+                def content = xmlFile.getText('UTF-8')
+                replacements.each { oldName, newName ->
+                    content = content.replace(oldName, newName)
+                }
+                xmlFile.setText(content, 'UTF-8')
+            } catch (Exception e) {
+                println "Ошибка обработки ${xmlFile.name}: ${e.message}"
+            }
+        }
+
+        ant.zip(destfile: altWar) {
+            fileset(dir: tempDir)
+        }
+
+        println "Альтернативный WAR создан: ${altWar}"
+        println "Проверьте аннотации @EJB и JNDI-имена!"
+    }
+}
+
+
+//14. history
+task history {
+    description = 'Если проект не удаётся скомпилировать (цель compile), загружается предыдущая версия из репозитория git, операция повторяется до тех пор, пока проект не удастся собрать'
+    doLast {
+        try {
+            def process = ['cmd', '/c', 'git log --pretty=format:%H'].execute()
+            process.waitFor()
+
+            if (process.exitValue() != 0) {
+                throw new GradleException("Не удалось получить список коммитов: ${process.err.text}")
+            }
+
+            def result = process.in.text.trim().split("\n")
+            String firstCommit = result[-1]
+            println("Список коммитов: $result")
+
+            for (int i = 0; i < result.size(); i++) {
+                String currentCommit = result[i]
+                try {
+                    def checkout = ['cmd', '/c', "git checkout $currentCommit"].execute()
+                    checkout.waitFor()
+                    if (checkout.exitValue() != 0) {
+                        println("Не удалось выполнить checkout на коммит $currentCommit")
+                        continue
+                    }
+
+                    def compile = ['cmd', '/c', 'gradlew.bat compileJava'].execute()
+                    compile.waitFor()
+                    if (compile.exitValue() == 0) {
+                        println("Коммит $currentCommit успешно скомпилирован!")
+
+                        if (i > 0) {
+                            String previousCommit = result[i - 1]
+                            def diff = ['cmd', '/c', "git diff $previousCommit $currentCommit"].execute()
+                            diff.waitFor()
+                            if (diff.exitValue() == 0) {
+                                String diffResult = diff.in.text
+                                def diffFile = new File("diff-results.txt")
+                                diffFile.write(diffResult)
+                                println("Diff записан в файл diff-results.txt")
+                            } else {
+                                println("Не удалось выполнить diff для коммитов $previousCommit и $currentCommit")
+                            }
+                        } else {
+                            println("Компиляция первого коммита прошла успешно")
+                        }
+
+                        break
+                    } else {
+                        println("Компиляция для коммита $currentCommit не удалась")
+                    }
+                } catch (Exception e) {
+                    println("Ошибка при обработке коммита $currentCommit: ${e.message}")
+                }
+            }
+        } catch (Exception e) {
+            println("Произошла ошибка: ${e.message}")
+        }
+    }
+}
+
+// 15. report -> сохраняет отчет JUnit XML, если тесты успешные
+task report {
+    group = 'verification'
+    description = 'Запускает тесты и сохраняет JUnit-отчеты при успешном выполнении'
+
+    dependsOn test // или seleniumTest, если нужен именно он
+    mustRunAfter test
+
+    doLast {
+        def testTask = tasks.test  // берём стандартный таск test
+        if (testTask.state.failure == null) {
+            def reportsDir = new File(rootProject.projectDir, "reports")
+            reportsDir.mkdirs()
+
+            // Копируем JUnit XML (а не html!)
+            copy {
+                from layout.buildDirectory.dir("test-results/test") // здесь .xml файлы
+                into reportsDir
+                include "*.xml"
+            }
+
+            println "JUnit-отчёты сохранены в ${reportsDir.absolutePath}"
+        } else {
+            println "Тесты упали — отчёт не сохранён."
+        }
+    }
+}
+
+
+//netstat -ano | findstr :43500
+//taskkill /PID <номер PID> /F
+//jboss-cli.bat
+//connect
+//shutdown
+
+
+def reactDir = file("front").absolutePath
+
+task startReact(type: Exec) {
+    println reactDir
+    workingDir reactDir
+    commandLine 'cmd', '/c', 'start', '""', 'cmd', '/c', 'npm start > react.log 2>&1'
+    doLast {
+        println "React app запуск"
+    }
+}
+
+
+task stopReact {
+    doLast {
+        def port = "3000"
+        def findCommand = ["cmd", "/c", "netstat -ano | findstr :${port}"]
+        def processLines = new ByteArrayOutputStream()
+
+        exec {
+            commandLine findCommand
+            standardOutput = processLines
+            ignoreExitValue = true
+        }
+
+        def output = processLines.toString("UTF-8")
+        def pids = output
+                .readLines()
+                .findAll { it.contains("LISTENING") }
+                .collect { it.trim().split(/\s+/)[-1] }
+
+        if (pids.isEmpty()) {
+            println "Нет процессов, слушающих порт ${port}."
+        } else {
+            pids.unique().each { pid ->
+                println "Останавливаем процесс PID: $pid"
+                exec {
+                    commandLine "cmd", "/c", "taskkill /PID ${pid} /F"
+                    ignoreExitValue = true
+                }
+            }
+        }
+    }
+}
+
+task stopEnv {
+    doLast {
+        def port = "8080"
+        def findCommand = ["cmd", "/c", "netstat -ano | findstr :${port}"]
+        def processLines = new ByteArrayOutputStream()
+
+        exec {
+            commandLine findCommand
+            standardOutput = processLines
+            ignoreExitValue = true
+        }
+
+        def output = processLines.toString("UTF-8")
+        def pids = output
+                .readLines()
+                .findAll { it.contains("LISTENING") }
+                .collect { it.trim().split(/\s+/)[-1] }
+
+        if (pids.isEmpty()) {
+            println "Нет процессов, слушающих порт ${port}."
+        } else {
+            pids.unique().each { pid ->
+                println "Останавливаем процесс PID: $pid"
+                exec {
+                    commandLine "cmd", "/c", "taskkill /PID ${pid} /F"
+                    ignoreExitValue = true
+                }
+            }
+        }
+    }
+}
+
+
+task runFullStack {
+    description = 'Асинхронный запуск фронтенда и бэкенда'
+//    dependsOn 'env', 'startReact'
+
+    doLast {
+        println "Запускаем backend (env)..."
+        ["cmd", "/c", "start", "cmd", "/c", "gradlew.bat env"].execute(null, project.rootDir)
+        println "Запускаем frontend (React)..."
+        ["cmd", "/c", "start", "cmd", "/c", "gradlew.bat startReact"].execute(null, project.rootDir)
+        Thread.sleep(35000)
+    }
+//    doLast {
+//        println "Запускаем backend (env)..."
+//        ProcessBuilder backendProcessBuilder = new ProcessBuilder("cmd", "/c", "gradlew.bat", "env")
+//        backendProcessBuilder.directory(project.rootDir)
+//        Process backendProcess = backendProcessBuilder.start()
+//
+//        println "Запускаем frontend (React)..."
+//        ProcessBuilder frontendProcessBuilder = new ProcessBuilder("cmd", "/c", "gradlew.bat", "startReact")
+//        frontendProcessBuilder.directory(project.rootDir)
+//        Process frontendProcess = frontendProcessBuilder.start()
+//
+//        // Ждем, пока оба процесса не завершатся (но они не завершатся, поэтому задача будет висеть)
+//        backendProcess.waitFor()
+//        frontendProcess.waitFor()
+//
+//    }
+}
+
+task stopFullStack {
+    description = 'Остановка фронтенда и бэкенда'
+    dependsOn 'stopEnv', 'stopReact'
+
+    doLast {
+        println "Остановка фронтенда и бэкенда завершена"
+    }
+}
+
+task cleanBuildDir(type: Delete) {
+    delete fileTree(dir: "${buildDir}", include: "**/*")
+    doLast {
+        println "Force cleaned build directory"
+    }
+}
+
+
+static boolean isWindows() {
+    return org.gradle.internal.os.OperatingSystem.current().windows
+}
+
+
+
+clean.dependsOn cleanBuildDir

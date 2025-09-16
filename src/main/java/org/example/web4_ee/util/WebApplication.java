@@ -1,0 +1,8 @@
+package org.example.web4_ee.util;
+
+import jakarta.ws.rs.ApplicationPath;
+import jakarta.ws.rs.core.Application;
+
+@ApplicationPath("/rest-server")
+public class WebApplication extends Application {
+}

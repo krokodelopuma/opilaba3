@@ -1,0 +1,13 @@
+rules:
+  - pattern: '.*PointMonitor.*'
+    name: 'pointmonitor_total_points'
+    type: GAUGE
+    attr: TotalPoints
+  - pattern: '.*PointMonitor.*'
+    name: 'pointmonitor_missed_points'
+    type: GAUGE
+    attr: MissedPoints
+  - pattern: '.*AreaCalculator.*'
+    name: 'areacalculator_current_area'
+    type: GAUGE
+    attr: CurrentArea

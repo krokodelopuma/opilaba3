@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: 'ejb_app'
+    metrics_path: '/statistics'
+    static_configs:
+      - targets: ['localhost:8080']
+    scheme: 'http'

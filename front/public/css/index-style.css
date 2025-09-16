@@ -1,0 +1,445 @@
+.parent-container {
+    background: #1e293b;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    height: 525px;
+    width: 700px; /* фиксированная ширина */
+
+    border-radius: 15px; /* скруглённые края */
+    padding: 40px 40px 40px 40px;
+
+}
+
+
+/* ========================== */
+
+.coordinate-container {
+    display: flex;
+    flex-direction: column; /* заголовок сверху */
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.text-field {
+    width: 200px;
+    padding: 10px 12px;
+    border-radius: 4px;
+    border: 1px solid #ffffff;
+    background-color: #1e293b; /* тёмный фон */
+    color: #ffffff; /* текст ввода белый */
+    font-size: 16px;
+    outline: none;
+}
+
+
+/* Цвет placeholder белый */
+.text-field::placeholder {
+    color: #ffffff;
+    opacity: 1; /* чтобы был полностью белым, не прозрачным */
+}
+
+.fancy-title {
+    font-family: 'Arial', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: #407cdc;
+    text-align: center;
+    letter-spacing: 2px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.fancy-title::after {
+    content: '';
+    display: block;
+    width: 600px;
+    height: 4px;
+    background-color: #407cdc;
+    margin: 10px auto 0;
+    border-radius: 2px;
+}
+
+.tab-switch {
+    display: flex;
+    background-color: #1e293b;
+    border-radius: 8px;
+    overflow: hidden;
+    width: 300px;
+    margin: 0; /* убираем внешние отступы */
+    padding: 0; /* убираем внутренние отступы */
+}
+
+.tab-switch button {
+    flex: 1;
+    background-color: transparent;
+    color: #ccc;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.3s, color 0.3s;
+    margin: 0; /* убираем встроенные отступы кнопки */
+    outline: none; /* убираем синий обвод при фокусе */
+
+    padding: 15px 0; /* увеличиваем высоту кнопки */
+    font-size: 18px; /* увеличиваем размер текста */
+
+
+    border: 1px solid #40495a; /* голубая граница со всех сторон */
+    box-sizing: border-box; /* чтобы padding не ломал размер кнопки */
+}
+
+.tab-switch button:hover {
+    background-color: #40495a; /* например, подсветка при наведении */
+    color: #fff; /* изменяем цвет текста при наведении */
+}
+
+
+.tab-switch button.active {
+    background-color: #40495a;
+    color: white;
+}
+
+
+body.dark {
+    background-color: antiquewhite;
+    color: white;
+}
+
+.toggle-btn {
+    margin: 16px;
+    padding: 8px 16px;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    background-color: #525455;
+    color: white;
+}
+
+
+.new-button {
+    background-color: #40495a;   /* синий фон */
+    color: white;                /* белый текст */
+    border: none;                /* без рамки */
+    border-radius: 8px;          /* скруглённые углы */
+    padding: 10px 16px;          /* внутренние отступы */
+    font-size: 14px;             /* размер текста */
+    width: 300px;
+}
+
+
+.small-input {
+    background-color: #293545;
+    font-size: 12px;   /* размер текста поменьше */
+    padding: 12px ;  /* аккуратные отступы */
+    text-align: left;
+    color: white;
+    width: 275px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+
+.student-card {
+    background-color: #293545; /* тёмно-серый */
+    color: white;
+    padding: 16px 20px;
+    border-radius: 8px;
+    width: 260px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    font-size: 14px;
+    margin: 20px auto; /* чтобы чуть отступало */
+}
+
+.student-card h3 {
+    color: #ffffff;
+    margin: 0 0 12px 0;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: left;
+}
+
+.student-card p {
+    margin: 5px 0;
+    font-size: 17px;
+    color: #738392; /* светло-серый */
+    text-align: left;
+}
+
+
+.blue-title {
+    color: #3485f8;
+    font-size: 32px;
+}
+
+/* ========================== */
+
+canvas {
+    border: 2px solid darkblue;
+    margin-bottom: 20px;
+}
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    background-color: #0f172a;
+    font-family: Arial, sans-serif;
+}
+
+
+
+form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+#linksGroup {
+    display: flex;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+#YMessage {
+    transition: opacity 1s ease-out;
+}
+
+.panelGroupInline {
+    display: inline-block;
+    margin-right: 30px;
+    margin-bottom: 20px;
+}
+
+.commandlink {
+    padding: 10px 15px;
+    background-color: #007bff;
+    color: green !important;
+    border: 1px solid #007bff;
+    text-align: center;
+    cursor: pointer;
+    text-decoration: none;
+    border-radius: 5px;
+    display: inline-block;
+}
+
+.commandlink:hover {
+    background-color: #0056b3;
+}
+
+.commandlink.active {
+    background-color: #ff5733;
+}
+
+/* Стили для p:commandButton */
+button.ui-commandbutton, input.ui-commandbutton {
+    padding: 10px 20px;
+    background-color: #28a745;
+    color: green;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button.ui-commandbutton:hover, input.ui-commandbutton:hover {
+    background-color: #218838;
+}
+
+#back {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    font-size: 16px;
+    color: darkblue;
+    text-decoration: none;
+    padding: 8px 12px;
+    border: 1px solid darkblue;
+    border-radius: 4px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+#back:hover {
+    background-color: darkblue;
+    color: green;
+}
+
+.form-container {
+    background: #1e293b;
+    border: #1e293b;
+    padding: 20px;
+    width: 710px;
+    height: 565px;
+    border-radius: 10px;
+}
+
+
+h3, h4 {
+    font-family: Arial, sans-serif;
+    color: #dbe2ea;
+}
+
+.radio-group {
+    display: flex;
+    gap: 15px; /* расстояние между радиокнопками */
+    justify-content: center; /* выравнивание по центру */
+    margin-top: 10px;
+}
+
+.radio-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.circle {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    border: 2px solid #407cdc;
+    border-radius: 50%;
+    font-weight: bold;
+    color: #407cdc;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.circle:hover {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    border: 2px solid #0ea5e9;
+    border-radius: 50%;
+    font-weight: bold;
+    color: #0ea5e9;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+/* Состояние выбранного значения */
+.radio-item .Mui-checked + .circle,
+.radio-item .Mui-checked .circle {
+    background-color: #0ea5e9;
+    color: white;
+    border-color: #0ea5e9;
+}
+
+h4 {
+    color: #ccc;
+    margin-bottom: 8px;
+    text-align: left;
+}
+
+.custom-button {
+    background-color: #3a4354!important; /* Цвет кнопки */
+    color: white !important; /* Цвет текста */
+    padding: 20px 280px !important; /* Размер кнопки */
+    font-size: 15px !important; /* Размер текста */
+    font-weight: 600 !important; /* Жирность текста */
+    border-radius: 10px !important; /* Скруглённые края */
+    transition: all 0.3s ease; /* Плавный переход */
+    white-space: nowrap; /* предотвращает перенос текста */
+}
+
+.custom-button:hover {
+    background-color: #5183e6 !important; /* Более тёмный голубой при наведении */
+}
+
+.text-field {
+    margin: 10px 0;
+    width: 100%;
+}
+
+.radio-group .MuiFormControlLabel-root {
+    margin-right: 10px;
+}
+
+.text-field {
+    width: 100%;
+    margin-top: 10px;
+}
+
+button {
+    margin-top: 20px;
+    background-color: #007BFF;
+    color: white;
+    font-size: 16px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+.error-message {
+    color: red;
+    font-size: 14px;
+}
+
+.success-message {
+    color: green;
+    font-size: 14px;
+}
+
+.error-popup {
+    position: fixed; /* Изменяем на fixed, чтобы позиционировать относительно окна */
+    top: 50%; /* Центрируем по вертикали */
+    left: 50%; /* Центрируем по горизонтали */
+    transform: translate(-50%, -50%); /* Сдвигаем центр по обеим осям */
+    background-color: rgba(255, 0, 0, 0.8);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-size: 16px;
+    text-align: center;
+    animation: fadeInOut 2s ease-in-out;
+    z-index: 1000;
+}
+
+@keyframes fadeInOut {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -60%); /* Легкое смещение вверх */
+    }
+    10%, 90% {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -60%);
+    }
+}
+
+.logout-button {
+    font-weight: 700; /* жирный текст */
+    letter-spacing: 2px; /* увеличивает расстояние между буквами */
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background-color: #1e293b; /* Белый фон по умолчанию */
+    color: #4667aa; /* Темно-синий текст */
+    border: 2px solid #1e293b; /* Темно-синяя рамка */
+    padding: 10px 20px; /* Отступы */
+    font-size: 16px; /* Размер шрифта */
+    border-radius: 5px; /* Скругление */
+    cursor: pointer; /* Указатель мыши */
+    transition: background-color 0.3s ease, color 0.3s ease; /* Плавный переход */
+}
+
+.logout-button:hover {
+    background-color: #0f172a; /* Синий фон при наведении */
+    color: white; /* Белый текст при наведении */
+}
+
+
+

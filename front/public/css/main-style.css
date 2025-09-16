@@ -1,0 +1,165 @@
+body {
+    background-color: green;
+}
+
+#style-header {
+    font-family: "sans-serif", Serif;
+    align-content: center;
+    text-align: center;
+    color: darkblue;
+    width: auto;
+}
+
+#style {
+    font-family: "sans-serif", Serif;
+    display: flex;
+    align-content: center;
+    text-align: center;
+    align-items: center;
+    position: fixed;
+    left: 50%;
+    color: darkblue;
+    transform: translateX(-50%);
+}
+
+#time-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+
+    position: fixed;
+    bottom: 10px;
+    right: 10px;
+
+    width: 220px;
+    height: 60px;
+    border: 3px solid #3160ae;
+    background-color: #1e293b; /* часы поменял */
+    border-radius: 10px;
+    font-size: 1.2em;
+    font-weight: bold;
+    color: white;
+    line-height: 60px;
+    box-sizing: border-box;
+}
+
+
+#statistics-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+
+    position: fixed;
+    top: 10px;
+    right: 10px;
+
+    width: 220px;
+    height: 60px;
+    border: 5px solid white;
+    background-color: white;
+    border-radius: 10px;
+    font-size: 1.2em;
+    font-weight: bold;
+
+    line-height: 60px;
+    box-sizing: border-box;
+}
+
+#link {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    font-size: 16px;
+    border: 1px solid white;
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 4px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+#link:hover {
+    background-color: white;
+    color: white;
+}
+
+.authorization-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh; /* Высота контейнера равна высоте экрана */
+    background-color: #0f172a;      /* поменял на нужный цвет */
+    margin: 0; /* Убираем отступы */
+}
+
+.form-wrapper {
+    height: 600px;
+    background-color: #1e293b;
+    border: 2px solid #264c8b;
+    border-radius: 10px;
+    padding: 30px;
+    width: 300px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.form-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.form-header h2 {
+    margin: 0;
+    color: #3e88f1;
+}
+
+.toggle-button {
+    background-color: #3a4354;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.toggle-button:hover {
+    background-color: #3a4354;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+input {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+button[type='submit'] {
+    background-color: #3a4354;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+button[type='submit']:hover {
+    background-color: #3a4354;
+}
+
+p {
+    color: #3a4354;
+    font-size: 14px;
+}
