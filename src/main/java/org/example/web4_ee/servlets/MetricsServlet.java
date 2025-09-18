@@ -1,49 +1,55 @@
 package org.example.web4_ee.servlets;
 
-import io.prometheus.jmx.JmxCollector;
 import io.prometheus.client.CollectorRegistry;
+import io.prometheus.client.Gauge;
 import io.prometheus.client.exporter.common.TextFormat;
 
-import jakarta.servlet.ServletException;
+import jakarta.inject.Inject;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import javax.management.MalformedObjectNameException;
-import java.io.*;
-import java.util.Collections;
+import org.example.web4_ee.beans.AccuracyCalculator;
+import org.example.web4_ee.beans.MBeanRegister;
+import org.example.web4_ee.beans.PointMonitor;
+import java.io.IOException;
+import java.io.StringWriter;
 
-@WebServlet(urlPatterns = "/metrics")
+@WebServlet("/metrics")
 public class MetricsServlet extends HttpServlet {
 
-    private transient JmxCollector collector;
+    private PointMonitor pointMonitor;
+    private AccuracyCalculator accuracyCalculator;
+
+    private static final CollectorRegistry registry = CollectorRegistry.defaultRegistry;
+
+    private static final Gauge totalPointsGauge = Gauge.build()
+            .name("total_points")
+            .help("Total points counted")
+            .register(registry);
+
+    private static final Gauge hitPointsGauge = Gauge.build()
+            .name("hit_points")
+            .help("Hit points counted")
+            .register(registry);
+
+    private static final Gauge missGauge = Gauge.build()
+            .name("accuracy")
+            .help("% miss on all points")
+            .register(registry);
 
     @Override
-    public void init() throws ServletException {
-        super.init();
-        System.out.println("MetricsServlet инициализирован");
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        pointMonitor = MBeanRegister.getPointMonitor();
+        accuracyCalculator = MBeanRegister.getAccuracyCalculator();
+        totalPointsGauge.set(pointMonitor.getTotalPoints());
+        hitPointsGauge.set(pointMonitor.getHitPoints());
+        missGauge.set(accuracyCalculator.getAccuracy());
 
-        try (InputStream is = getClass().getClassLoader().getResourceAsStream("config.yaml")) {
-            if (is == null) {
-                throw new FileNotFoundException("config.yaml not found in resources.");
-            }
-            collector = new JmxCollector(is);
-            collector.register();
-        } catch (IOException e) {
-            throw new ServletException("Failed to initialize JMX Collector", e);
-        } catch (MalformedObjectNameException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        resp.setStatus(HttpServletResponse.SC_OK);
         resp.setContentType(TextFormat.CONTENT_TYPE_004);
-
-        try (Writer writer = resp.getWriter()) {
-            TextFormat.write004(writer, CollectorRegistry.defaultRegistry.metricFamilySamples());
-        }
+        StringWriter writer = new StringWriter();
+        TextFormat.write004(writer, registry.metricFamilySamples());
+        resp.getWriter().write(writer.toString());
     }
 }

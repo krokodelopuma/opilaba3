@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
 function StatisticsPanel() {
-    const [stats, setStats] = useState({ totalPoints: 0, missedPoints: 0, area: 0 });
+    const [stats, setStats] = useState({ totalPoints: 0, missedPoints: 0, accuracy: 0 });
 
     useEffect(() => {
         const fetchStats = () => {
@@ -20,11 +20,10 @@ function StatisticsPanel() {
 
     return (
         <div>
-            <h3>Статистика</h3>
             <ul>
-                <li>Всего точек: {stats.totalPoints}</li>
-                <li>Точек вне области: {stats.missedPoints}</li>
-                <li>Площадь фигуры: {stats.area.toFixed(2)}</li>
+                <h5>Всего точек: {stats.totalPoints}</h5>
+                <h5>Точек в области: {stats.missedPoints}</h5>
+                <h5>Процентное отношение промахов к попаданиям: {stats.accuracy} %</h5>
             </ul>
         </div>
     );

@@ -1,6 +1,5 @@
 package org.example.web4_ee.controllers;
 
-import jakarta.annotation.ManagedBean;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.inject.Inject;
@@ -10,12 +9,13 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.core.SecurityContext;
+import org.example.web4_ee.beans.AccuracyCalculator;
+import org.example.web4_ee.beans.MBeanRegister;
+import org.example.web4_ee.beans.PointMonitor;
 import org.example.web4_ee.dto.PointDTO;
 import org.example.web4_ee.services.PointService;
 import org.example.web4_ee.utils.Point;
 import org.example.web4_ee.utils.User;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +29,8 @@ public class PointController {
     @EJB
     private PointService pointService;
 
+    @Inject
+    MBeanRegister mBeanRegister;
 
     @GET
     @Path("/user")
@@ -76,9 +78,24 @@ public class PointController {
         }
         User user = (User) session.getAttribute("currentUser");
         point.setAuthor(user);
+        boolean isInside = pointService.isHit(new Point(null, point.getX(), point.getY(), point.getR()));
+        boolean isOutOfBounds = point.getX() < -5 || point.getX() > 5 || point.getY() < -5 || point.getY() > 5;
+        PointMonitor pointMonitor = mBeanRegister.getMonitorForUser(user.getId().toString());
+        AccuracyCalculator accuracyCalculator = mBeanRegister.getAccuracyCalculatorForUser(user.getId().toString());
+//            MBeanRegister.pointMonitor.registerPoint(point.getX(), point.getY(), isInside, isOutOfBounds);
+//            MBeanRegister.areaCalculator.addPoint(point.getX(), point.getY());
+        pointMonitor.registerPoint(point.getX(), point.getY(), isInside, isOutOfBounds);
 
+        accuracyCalculator.addPoint(point.getX(), point.getY(), isInside);
+
+        if (!isOutOfBounds) {
+            MBeanRegister.registerPointMonitor(user.getId().toString(), pointMonitor);
+            MBeanRegister.registerAccuracyCalculator(user.getId().toString(), accuracyCalculator);
+        }
         try {
             Point savedPoint = pointService.savePoint(point);
+            System.out.println(user.getId().toString());
+            System.out.println(savedPoint);
             return Response.ok(new PointDTO(savedPoint)).build();
         } catch (IllegalArgumentException e) {
             return Response.status(Response.Status.BAD_REQUEST).entity(e.getMessage()).build();

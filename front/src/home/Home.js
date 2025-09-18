@@ -1,6 +1,6 @@
 import React from 'react';
-import { Provider } from 'react-redux';
-import { store } from '../redux/store';
+import {Provider} from 'react-redux';
+import {store} from '../redux/store';
 import TimeDisplay from '../components/TimeDisplay';
 import PointsTable from "../components/PointsTable";
 import Graph from '../components/Graph';
@@ -17,21 +17,22 @@ const Home = () => {
             <h1 className="fancy-title">
                 Проверка точек
             </h1>
+            <div id="style-statistics" className="fancy-title-2">
+                <StatisticsPanel/>
+            </div>
             <LogoutButton/>
             {/* Контейнер для элементов в линию */}
-            <div id="top-container" style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
+            <div id="top-container" style={{display: 'flex', gap: '20px', flexWrap: 'wrap'}}>
                 <div id="style-header">
                     <Header/>
                 </div>
 
-                {/*<div id="style-statistics">
-                    <StatisticsPanel />
-                    </div>*/}
+
                 <Graph/>
 
-            {/*    <div id="time-container">*/}
-            {/*    <TimeDisplay/>*/}
-            {/*    </div>*/}
+                {/*    <div id="time-container">*/}
+                {/*    <TimeDisplay/>*/}
+                {/*    </div>*/}
 
                 <div id="formSubmit">
                     <PointInputForm/>
@@ -39,7 +40,7 @@ const Home = () => {
             </div>
 
             {/* Последняя таблица остаётся под ними */}
-            <div id="resultsTable" style={{ marginTop: '20px' }}>
+            <div id="resultsTable" style={{marginTop: '20px'}}>
                 <PointsTable/>
             </div>
         </Provider>

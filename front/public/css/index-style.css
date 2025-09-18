@@ -15,6 +15,28 @@
 
 /* ========================== */
 
+.fancy-title-2 {
+    font-family: 'Arial', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #407cdc;
+    text-align: center;
+    letter-spacing: 2px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.fancy-title-2::after {
+    content: '';
+    display: block;
+    width: 600px;
+    height: 4px;
+    background-color: #407cdc;
+    margin: 10px auto 0;
+    border-radius: 2px;
+}
+
 .coordinate-container {
     display: flex;
     flex-direction: column; /* заголовок сверху */

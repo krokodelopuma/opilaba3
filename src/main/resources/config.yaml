@@ -7,7 +7,7 @@ rules:
     name: 'pointmonitor_missed_points'
     type: GAUGE
     attr: MissedPoints
-  - pattern: '.*AreaCalculator.*'
-    name: 'areacalculator_current_area'
+  - pattern: '.*AccuracyCalculator.*'
+    name: 'accuracycalculator_current_accuracy'
     type: GAUGE
-    attr: CurrentArea
+    attr: CurrentAccuracy
